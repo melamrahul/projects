@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#092b43">
+  <meta name="description" content="Explore Visakhapatnam APSRTC bus routes, stops and route maps. Find direct buses and one-change connections across the Vizag network.">
+  <title>Vizag Bus — Routes, Stops & Journey Finder</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9t/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="assets/css/bus.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Vizag Bus home"><span class="brand-mark">V</span><span><strong>vizag<span>bus</span></strong><small>VISAKHAPATNAM TRANSIT GUIDE</small></span></a>
+      <nav class="top-actions" aria-label="Main navigation">
+        <button class="nav-link active" data-view="finder">Journey planner</button>
+        <button class="nav-link" data-view="routes">Routes</button>
+        <button class="nav-link" data-view="stops">Stops</button>
+        <button class="icon-btn" id="savedOpen" title="Saved routes" aria-label="Saved routes">♡ <span id="savedCount">0</span></button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> VIZAG PUBLIC TRANSPORT DIRECTORY</div>
+          <h1>Move around<br><em>Vizag with ease.</em></h1>
+          <p>Find bus routes, discover stops and explore your journey across Visakhapatnam.</p>
+          <div class="hero-stats">
+            <div><strong id="statRoutes">—</strong><span>Routes</span></div><i></i>
+            <div><strong id="statStops">—</strong><span>Bus stops</span></div><i></i>
+            <div><strong id="statVariants">—</strong><span>Route variants</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="road-line"></div><div class="bus-illustration"><div class="bus-sign">VIZAG</div><div class="bus-windows"><i></i><i></i><i></i></div><div class="bus-front"></div><div class="wheel one"></div><div class="wheel two"></div></div><div class="art-label">YOUR CITY. YOUR ROUTE.</div></div>
+      </section>
+
+      <section class="workspace">
+        <div class="section-heading"><div><span class="eyebrow dark">PLAN YOUR TRIP</span><h2>Where would you like to go?</h2></div><span class="data-status" id="dataStatus"><i></i> Loading network data…</span></div>
+        <div class="planner-card">
+          <div class="planner-form">
+            <div class="field-wrap"><label for="fromStop">FROM</label><div class="field"><span class="pin origin"></span><input id="fromStop" type="search" placeholder="Choose starting stop" autocomplete="off"><button class="clear-field" data-clear="fromStop" aria-label="Clear starting stop">×</button></div><div class="suggestions" id="fromSuggestions"></div></div>
+            <button class="swap-btn" id="swapStops" title="Swap origin and destination" aria-label="Swap stops">⇅</button>
+            <div class="field-wrap"><label for="toStop">TO</label><div class="field"><span class="pin destination"></span><input id="toStop" type="search" placeholder="Choose destination stop" autocomplete="off"><button class="clear-field" data-clear="toStop" aria-label="Clear destination stop">×</button></div><div class="suggestions" id="toSuggestions"></div></div>
+            <button class="primary-btn" id="findJourney"><span>Find buses</span><b>→</b></button>
+          </div>
+          <div class="quick-tools"><button id="useLocation">◎ Use my location</button><span>Choose any two stops to find direct services and one-change options.</span><button id="resetPlanner">Reset</button></div>
+        </div>
+
+        <div class="content-grid">
+          <section class="results-panel" id="resultsPanel">
+            <div class="panel-head"><div><span class="eyebrow dark" id="resultsEyebrow">GETTING STARTED</span><h3 id="resultsTitle">Popular routes</h3></div><button class="text-btn" id="showAllRoutes">Browse all routes ↗</button></div>
+            <div id="resultsContent"><div class="welcome-card"><div class="welcome-icon">⌁</div><div><strong>Plan a smarter journey</strong><p>Select your starting point and destination. We’ll check the mapped route variants for direct buses and connections.</p></div></div><div class="popular-list" id="popularRoutes"></div></div>
+          </section>
+          <section class="map-panel"><div class="map-heading"><div><span class="eyebrow dark">EXPLORE THE NETWORK</span><h3>Vizag bus map</h3></div><button class="map-reset" id="resetMap" title="Reset map view">⌖</button></div><div id="map"></div><div class="map-footer"><span><i class="legend-dot blue"></i> Bus stops</span><span><i class="legend-line"></i> Selected route</span><span class="map-note">Map data © OpenStreetMap</span></div></section>
+        </div>
+      </section>
+
+      <section class="browse-section" id="browseSection">
+        <div class="section-heading browse-heading"><div><span class="eyebrow dark">DISCOVER THE NETWORK</span><h2 id="browseTitle">Explore bus routes</h2><p id="browseSubtitle">Search route numbers, destinations or service types.</p></div></div>
+        <div class="browse-toolbar"><div class="search-box"><span>⌕</span><input id="browseSearch" type="search" placeholder="Search routes or bus stops…"></div><select id="typeFilter" aria-label="Filter by route category"><option value="all">All route categories</option><option value="City">City</option><option value="Intercity">Intercity</option><option value="Bus">Other bus routes</option></select><select id="serviceFilter" aria-label="Filter by service type"><option value="all">All service types</option></select><span class="result-count" id="browseCount"></span></div>
+        <div id="browseResults" class="browse-results"></div>
+        <button class="load-more" id="loadMore" hidden>Load more routes</button>
+      </section>
+
+      <section class="info-strip"><div><span class="eyebrow">BUILT FOR EVERYDAY TRAVEL</span><h2>Know the route before you ride.</h2><p>Explore mapped stops and route directions. Timings and live vehicle positions are not included in this dataset.</p></div><div class="info-points"><div><b>01</b><span>Search stops by name</span></div><div><b>02</b><span>Compare route variants</span></div><div><b>03</b><span>See your route on the map</span></div></div></section>
+    </main>
+
+    <footer><div class="footer-brand">vizag<span>bus</span></div><p>Independent route discovery tool. Not an official APSRTC service.</p><p class="attribution">Data attribution: Reclaim Chennai (reclaim.city), APSRTC Live Track, OpenStreetMap contributors and Neo2308. Dataset licensed under ODbL 1.0. <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">License details</a>.</p><p class="footer-bottom">© <span id="year"></span> Vizag Bus · Verify service details with APSRTC before travelling.</p></footer>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><span class="eyebrow dark">ROUTE INFORMATION</span><h2 id="modalTitle">Route details</h2></div><button class="modal-close" id="modalClose" aria-label="Close">×</button></div><div id="modalBody"></div></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="assets/js/bus.js" defer></script>
+</body>
+</html>
